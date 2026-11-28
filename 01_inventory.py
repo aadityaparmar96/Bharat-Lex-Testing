@@ -13,14 +13,7 @@ try:
         d = fitz.open(p)
         return len(d), [pg.get_text() for pg in d]
 except ImportError:
-    import importlib
-    try:
-        pdfplumber = importlib.import_module('pdfplumber')  # slower fallback
-    except ImportError as e:
-        raise ImportError(
-            "PDF support requires PyMuPDF ('fitz') or pdfplumber; "
-            "install one with: pip install pymupdf pdfplumber"
-        ) from e
+    import pdfplumber  # slower fallback
     def read_pdf(p):
         with pdfplumber.open(p) as d:
             return len(d.pages), [(pg.extract_text() or "") for pg in d.pages]
@@ -69,13 +62,13 @@ def main():
     a = ap.parse_args()
     done = set()
     if os.path.exists(a.out):
-        for line in open(a.out):
+        for line in open(a.out, encoding='utf-8'):
             try: done.add(json.loads(line)['path'])
             except Exception: pass
     todo = [os.path.join(r,f) for r,_,fs in os.walk(a.pdf_dir) for f in fs
             if f.lower().endswith('.pdf') and os.path.join(r,f) not in done]
     print(f'{len(todo)} to process, {len(done)} already done', file=sys.stderr)
-    with open(a.out,'a') as out, Pool(a.workers) as pool:
+    with open(a.out,'a',encoding='utf-8') as out, Pool(a.workers) as pool:
         for i, rec in enumerate(pool.imap_unordered(process, todo, chunksize=8), 1):
             out.write(json.dumps(rec, ensure_ascii=False)+'\n')
             if i % 500 == 0: out.flush(); print(i, file=sys.stderr)
