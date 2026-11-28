@@ -3,3 +3,7 @@
 /india-central-state-acts/pdfs-7f.zip
 /india-central-state-acts/pdfs-c3.zip
 /venv/
+
+__pycache__/
+*.py[cod]
+.env

@@ -35,6 +35,25 @@ def script_profile(text):
     if not tot: return None, 0.0
     k = max(counts, key=counts.get); return k, round(counts[k]/tot,3)
 
+STOP = set("the of and to in a is that for shall be or by any as on with this under which from are an at it not may such if has have been his her their person act section".split())
+
+def quality_flags(text, words):
+    """Cheap garbage detectors. Not perfect; tune thresholds on your own samples."""
+    n = max(len(text), 1)
+    legacy = sum(1 for c in text if 0xC0 <= ord(c) <= 0x24F or 0x2C6 <= ord(c) <= 0x2DC) / n * 1000
+    sym = sum(1 for c in text if c in '~^«»¥£¢¤¦§¨©ª¬®°±²³´µ¶·¸¹º¼½¾|{}<>') / n * 1000
+    toks = [w.lower().strip('.,;:()[]"\'') for w in words[:3000]]
+    stop_rate = round(sum(t in STOP for t in toks) / max(len(toks), 1), 3)
+    return round(legacy, 1), round(sym, 1), stop_rate
+
+def guess_type(head):
+    h = head.upper()
+    if 'CIRCULAR' in h[:600]: return 'circular'
+    if 'RULES' in h[:300] or 'REGULATIONS' in h[:300]: return 'rules_or_regulations'
+    if 'ARRANGEMENT OF SECTIONS' in h or ' ACT,' in h[:400] or ' ACT ' in h[:200]: return 'act'
+    if 'GAZETTE' in h[:400] or 'EXTRAORDINARY' in h[:400]: return 'gazette_notice'
+    return 'other'
+
 def process(path):
     rec = {'path': path}
     try:
@@ -51,6 +70,11 @@ def process(path):
         rec['script'], rec['script_ratio'] = script_profile(text)
         # legacy-font garbage heuristic: lots of Latin letters inside a "Hindi" doc
         rec['text_sample'] = " ".join(words[:60])
+        rec['legacy_per_1k'], rec['symbols_per_1k'], rec['stopword_rate'] = quality_flags(text, words)
+        # garbled if: legacy-font signature, heavy symbol noise, or English-looking text with almost no stopwords
+        rec['garbled_suspect'] = bool(rec['legacy_per_1k'] > 15 or rec['symbols_per_1k'] > 8 or
+                                      (rec['script'] == 'latin' and rec['stopword_rate'] < 0.12))
+        rec['doc_type'] = guess_type(text[:800])
         rec['ok'] = True
     except Exception as e:
         rec.update(ok=False, error=str(e)[:200])
