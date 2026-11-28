@@ -3,7 +3,7 @@
 Usage: python3 02_report.py inventory.jsonl
 """
 import sys, json, collections
-rows=[json.loads(l) for l in open(sys.argv[1])]
+rows=[json.loads(l) for l in open(sys.argv[1], encoding='utf-8')]
 ok=[r for r in rows if r.get('ok')]
 print('files:',len(rows),'| readable:',len(ok),'| failed:',len(rows)-len(ok))
 print('scanned/needs OCR:',sum(r['scanned_suspect'] for r in ok))
