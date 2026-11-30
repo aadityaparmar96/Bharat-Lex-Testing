@@ -13,7 +13,7 @@ Polite by default: 1.5 s between requests, identifies itself, honours robots.txt
 """
 import os, sys, re, json, time, argparse, urllib.request, urllib.error, urllib.parse, urllib.robotparser
 
-UA = "BharatLex-research/0.1 (academic dataset building; contact: set-your-email-here)"
+UA = "BharatLex-research/0.1 (academic dataset building; contact: aadityaparmar9966@gmail.com)"
 DELAY = 1.5
 
 def http(url, accept="application/json", timeout=60, retries=4):

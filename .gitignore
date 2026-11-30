@@ -7,3 +7,6 @@
 __pycache__/
 *.py[cod]
 .env
+/meta_report/
+/metadata/
+/selection/
